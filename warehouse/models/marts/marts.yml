@@ -1,0 +1,38 @@
+version: 2
+models:
+  - name: fct_weather_daily
+    description: One row per city and day. Incremental runs reread the last revision_days days.
+    columns:
+      - name: city
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_city'), field: city}
+      - {name: weather_date, data_tests: [not_null]}
+      - {name: heating_degrees, data_tests: [not_null]}
+  - name: mart_city_month
+    description: Monthly heating degree days, change on the previous month and rank between cities.
+    columns:
+      - {name: heating_degree_days, data_tests: [not_null]}
+unit_tests:
+  - name: heating_degrees_and_nation_specific_holidays
+    model: fct_weather_daily
+    overrides:
+      macros: {is_incremental: false}
+    given:
+      - input: ref('stg_weather_hourly')
+        rows:
+          - {city: Edinburgh, weather_date: "2026-01-02", temperature_c: 4.0, precipitation_mm: 0.5}
+          - {city: Edinburgh, weather_date: "2026-01-02", temperature_c: 6.0, precipitation_mm: 0.0}
+          - {city: London, weather_date: "2026-01-02", temperature_c: 20.0, precipitation_mm: 0.0}
+      - input: ref('dim_city')
+        rows:
+          - {city: Edinburgh, nation: scotland}
+          - {city: London, nation: england-and-wales}
+      - input: ref('stg_bank_holidays')
+        rows:
+          - {nation: scotland, holiday_date: "2026-01-02", title: 2nd January}
+    expect:
+      rows:
+        - {city: Edinburgh, temperature_mean_c: 5.0, heating_degrees: 10.5, is_complete_day: false, is_bank_holiday: true}
+        - {city: London, temperature_mean_c: 20.0, heating_degrees: 0.0, is_complete_day: false, is_bank_holiday: false}

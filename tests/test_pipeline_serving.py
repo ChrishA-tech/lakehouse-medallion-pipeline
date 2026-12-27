@@ -1,6 +1,6 @@
 """Pipeline idempotency, serving queries and CLI tests."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
 
@@ -9,7 +9,7 @@ from lakehouse.errors import ServingError
 from lakehouse.pipeline import run_pipeline
 from lakehouse.serving import query_daily, query_summary, validate_date
 
-MOMENT = datetime(2026, 12, 15, 12, 0, tzinfo=timezone.utc)
+MOMENT = datetime(2026, 12, 15, 12, 0, tzinfo=UTC)
 
 
 def test_pipeline_run_and_idempotent_rerun(tmp_path, fake_fetcher):

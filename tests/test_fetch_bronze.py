@@ -1,7 +1,7 @@
 """Fetch retry, error and bronze immutability tests."""
 
 import urllib.error
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
@@ -10,7 +10,7 @@ from lakehouse.bronze import land_bronze, payload_hash, verify_bronze
 from lakehouse.errors import BronzeCorruptionError, FetchError
 from lakehouse.fetch import fetch_bytes, parse_json
 
-MOMENT = datetime(2026, 12, 15, 12, 0, tzinfo=timezone.utc)
+MOMENT = datetime(2026, 12, 15, 12, 0, tzinfo=UTC)
 
 
 def test_fetch_retries_then_succeeds():

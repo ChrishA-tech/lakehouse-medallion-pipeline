@@ -1,7 +1,7 @@
 """End to end pipeline: live fetch, bronze, silver, gold, run report."""
 
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pandas as pd
@@ -33,7 +33,7 @@ def run_pipeline(root="data", fetcher=None, ingested_at=None):
     live sources at run time and any failure aborts the run loudly.
     """
     fetch = fetcher or fetch_bytes
-    moment = ingested_at or datetime.now(timezone.utc)
+    moment = ingested_at or datetime.now(UTC)
     root_path = Path(root)
 
     weather_body = fetch(WEATHER_URL)
@@ -85,7 +85,7 @@ def run_pipeline(root="data", fetcher=None, ingested_at=None):
     latest = silver["timestamp"].max() if not silver.empty else None
     earliest = silver["timestamp"].min() if not silver.empty else None
     report = {
-        "run_at_utc": moment.astimezone(timezone.utc).isoformat(),
+        "run_at_utc": moment.astimezone(UTC).isoformat(),
         "location": LOCATION_LABEL,
         "sources": [
             {
@@ -119,7 +119,7 @@ def run_pipeline(root="data", fetcher=None, ingested_at=None):
             "latest_silver_timestamp": (
                 latest.isoformat() if latest is not None else None
             ),
-            "ingested_at_utc": moment.astimezone(timezone.utc).isoformat(),
+            "ingested_at_utc": moment.astimezone(UTC).isoformat(),
         },
         "delta_versions": {
             "silver_weather_hourly": silver_version,
@@ -131,7 +131,7 @@ def run_pipeline(root="data", fetcher=None, ingested_at=None):
     }
     reports_dir = root_path / "reports"
     reports_dir.mkdir(parents=True, exist_ok=True)
-    stamp = moment.astimezone(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    stamp = moment.astimezone(UTC).strftime("%Y%m%dT%H%M%SZ")
     report_path = reports_dir / f"run-{stamp}.json"
     report_path.write_text(json.dumps(report, indent=2, default=str), encoding="utf-8")
     report["report_path"] = str(report_path)

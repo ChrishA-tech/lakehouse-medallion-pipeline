@@ -1,0 +1,22 @@
+version: 2
+models:
+  - name: stg_weather_hourly
+    description: Typed, range-checked and deduplicated hourly observations.
+    columns:
+      - {name: observed_at, data_tests: [not_null]}
+      - {name: temperature_c, data_tests: [not_null]}
+  - name: stg_bank_holidays
+    columns:
+      - {name: holiday_date, data_tests: [not_null]}
+unit_tests:
+  - name: newest_load_wins_and_bad_readings_are_dropped
+    model: stg_weather_hourly
+    given:
+      - input: source('raw', 'weather_hourly')
+        rows:
+          - {city: Leeds, observed_at: "2026-01-01 00:00:00", temperature_c: 1.0, precipitation_mm: 0.0, loaded_at: "2026-01-08 00:00:00"}
+          - {city: Leeds, observed_at: "2026-01-01 00:00:00", temperature_c: 2.5, precipitation_mm: 0.0, loaded_at: "2026-01-09 00:00:00"}
+          - {city: Leeds, observed_at: "2026-01-01 01:00:00", temperature_c: 99.0, precipitation_mm: 0.0, loaded_at: "2026-01-09 00:00:00"}
+    expect:
+      rows:
+        - {city: Leeds, observed_at: "2026-01-01 00:00:00", temperature_c: 2.5}

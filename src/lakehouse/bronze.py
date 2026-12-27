@@ -9,7 +9,7 @@ hash, so a corrupted or edited bronze file is detected, not trusted.
 import hashlib
 import json
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from .errors import BronzeCorruptionError
@@ -47,12 +47,12 @@ def land_bronze(body, source, source_url, root, schema_version, ingested_at=None
     """Land raw bytes immutably and return their BronzeRecord."""
     if not body:
         raise ValueError("refusing to land an empty bronze payload")
-    moment = ingested_at or datetime.now(timezone.utc)
-    ingested_text = moment.astimezone(timezone.utc).isoformat()
+    moment = ingested_at or datetime.now(UTC)
+    ingested_text = moment.astimezone(UTC).isoformat()
     digest = payload_hash(body)
     folder = (
         Path(root) / "bronze" / f"source={source}"
-        / f"ingested_date={moment.astimezone(timezone.utc).date().isoformat()}"
+        / f"ingested_date={moment.astimezone(UTC).date().isoformat()}"
     )
     folder.mkdir(parents=True, exist_ok=True)
     payload_path = folder / f"{digest}.json"

@@ -1,0 +1,12 @@
+version: 2
+sources:
+  - name: raw
+    schema: raw
+    tables:
+      - name: weather_hourly
+        description: Open-Meteo archive, one row per city and hour for each load. Reloads append.
+        columns:
+          - {name: city, data_tests: [not_null]}
+          - {name: observed_at, data_tests: [not_null]}
+      - name: bank_holidays
+        description: GOV.UK bank holidays for each nation. Reloads append.

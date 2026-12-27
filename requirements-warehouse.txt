@@ -1,0 +1,7 @@
+-r requirements-dev.txt
+dbt-core>=1.10,<2
+dbt-duckdb>=1.10,<2
+dbt-snowflake>=1.10,<2
+fakesnow>=0.15
+sqlglot>=30
+ruff>=0.6

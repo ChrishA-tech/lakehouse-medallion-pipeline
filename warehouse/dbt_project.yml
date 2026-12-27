@@ -1,0 +1,16 @@
+name: uk_weather
+version: "1.0.0"
+config-version: 2
+profile: uk_weather
+model-paths: [models]
+seed-paths: [seeds]
+test-paths: [tests]
+models:
+  uk_weather:
+    staging: {+materialized: view, +schema: staging}
+    marts: {+materialized: table, +schema: marts}
+seeds:
+  uk_weather: {+schema: marts}
+vars:
+  heating_base_c: 15.5  # UK convention: below this daily mean, buildings need heating
+  revision_days: 10     # the archive revises recent days, so incremental runs reread them

@@ -1,0 +1,17 @@
+.LOGON ${TD_HOST}/${TD_USER},${TD_PASSWORD}
+.SET ERROROUT STDOUT
+.IMPORT VARTEXT ',' FILE = weather_hourly.csv, SKIP = 1
+.QUIET ON
+.REPEAT * PACK 500
+USING (city VARCHAR(40), observed_at VARCHAR(19), temperature_c VARCHAR(20),
+       precipitation_mm VARCHAR(20), loaded_at VARCHAR(19))
+INSERT INTO weather.weather_hourly
+VALUES (:city,
+        CAST(:observed_at AS TIMESTAMP(0) FORMAT 'YYYY-MM-DDBHH:MI:SS'),
+        CAST(:temperature_c AS FLOAT),
+        CAST(:precipitation_mm AS FLOAT),
+        CAST(:loaded_at AS TIMESTAMP(0) FORMAT 'YYYY-MM-DDBHH:MI:SS'));
+.IF ERRORCODE <> 0 THEN .QUIT ERRORCODE
+COLLECT STATISTICS COLUMN (city), COLUMN (observed_at) ON weather.weather_hourly;
+.LOGOFF
+.QUIT 0
