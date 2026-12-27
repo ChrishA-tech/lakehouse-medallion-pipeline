@@ -1,0 +1,40 @@
+{
+  "raw_rows": 87600,
+  "daily_rows": 1825,
+  "first_day": "2025-12-21",
+  "last_day": "2026-12-20",
+  "incomplete_days": 0,
+  "rejected_readings": 0,
+  "cities": [
+    {
+      "city": "Edinburgh",
+      "heating_degree_days": 2100.0,
+      "mean_temperature_c": 10.0,
+      "precipitation_mm": 840.0
+    },
+    {
+      "city": "Belfast",
+      "heating_degree_days": 1841.0,
+      "mean_temperature_c": 10.9,
+      "precipitation_mm": 1170.0
+    },
+    {
+      "city": "Liverpool",
+      "heating_degree_days": 1769.0,
+      "mean_temperature_c": 11.5,
+      "precipitation_mm": 986.0
+    },
+    {
+      "city": "Cardiff",
+      "heating_degree_days": 1602.0,
+      "mean_temperature_c": 12.3,
+      "precipitation_mm": 1303.0
+    },
+    {
+      "city": "London",
+      "heating_degree_days": 1512.0,
+      "mean_temperature_c": 13.2,
+      "precipitation_mm": 684.0
+    }
+  ]
+}

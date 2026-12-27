@@ -16,6 +16,54 @@ serving query layer, built on live public data.
 No synthetic or generated readings anywhere. Unit test fixtures are
 tiny, test-only and never presented as project data.
 
+## Warehouse: dbt, Snowflake target and Teradata SQL
+
+**Question:** where in the UK does a cold year cost the most to heat? The `warehouse/` project turns a year of hourly weather for five cities into heating degree days, the standard measure of heating demand (degrees below 15.5 C, summed over days).
+
+```text
+Open-Meteo archive + GOV.UK bank holidays   (warehouse/load.py, live)
+  -> raw tables, append only
+  -> staging: typed, range checked, newest load wins
+  -> fct_weather_daily: incremental, rereads the last 10 days for revisions
+  -> mart_city_month: monthly demand, change on the month before, rank
+```
+
+Live run on 27 Dec 2026, 2025-12-21 to 2026-12-20:
+
+| City | Heating degree days | Mean temperature (C) | Rain (mm) |
+|---|---:|---:|---:|
+| Edinburgh | 2,100 | 10.0 | 840 |
+| Belfast | 1,841 | 10.9 | 1,170 |
+| Liverpool | 1,769 | 11.5 | 986 |
+| Cardiff | 1,602 | 12.3 | 1,303 |
+| London | 1,512 | 13.2 | 684 |
+
+| Check | Result |
+|---|---|
+| Hourly readings loaded | 43,800, then loaded again to prove a rerun is safe |
+| Raw rows / daily rows after both loads | 87,600 / 1,825 |
+| Incomplete days, rejected readings | 0, 0 |
+| dbt build | 19 of 19 steps passed, both times |
+| Incremental run against a full rebuild | identical rows (tested on fixtures) |
+
+**What has and has not been run:**
+
+| Platform | Status |
+|---|---|
+| DuckDB | Runs on live data in CI on every push |
+| Snowflake | The same models build through the dbt Snowflake adapter on a local emulator (fakesnow) in CI. **Not run on a Snowflake account** |
+| Teradata | `warehouse/teradata/` holds tables, a BTEQ load and the same logic with `QUALIFY`. Tests parse it as Teradata SQL, translate it to DuckDB and check it gives the same numbers as dbt. **Not run on a Teradata system**, and the BTEQ script is not tested |
+
+```bash
+pip install -r requirements-warehouse.txt
+python warehouse/load.py
+dbt build --project-dir warehouse --profiles-dir warehouse
+python warehouse/report.py
+# with an account: set SNOWFLAKE_ACCOUNT, _USER, _PASSWORD, _ROLE, _WAREHOUSE and _DATABASE, then add --target snowflake
+```
+
+Weather data by [Open-Meteo](https://open-meteo.com/) (CC BY 4.0). Each city is one point, so this shows differences between places, not a full picture of a city.
+
 ## Storage format choice
 
 Silver and gold are Delta Lake tables written locally through the
