@@ -3,7 +3,7 @@ uk_weather:
   outputs:
     duckdb:
       type: duckdb
-      path: "{{ env_var('WAREHOUSE_DB', '../data/warehouse.duckdb') }}"
+      path: "{{ env_var('WAREHOUSE_DB', 'data/warehouse.duckdb') }}"
       schema: analytics
       threads: 2
     snowflake:
